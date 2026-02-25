@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하얗고 귀여운 물범 🦭</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- jQuery Ripples -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.ripples/0.5.3/jquery.ripples.min.js"></script>
+
+    <style>
+        :root {
+            --primary-bg: #e0f2fe;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --text-dark: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            background-color: var(--primary-bg);
+            /* Hide body scrollbar slightly for cleaner look */
+        }
+
+        /* 물결 효과를 적용할 랩퍼 */
+        #water-surface {
+            width: 100%;
+            min-height: 100vh;
+            /* 고화질 맑은 바닷물 이미지 */
+            background-image: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* 둥둥 떠다니는 물범 얼굴 레이어 */
+        #seal-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            /* 클릭 방해 금지 */
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .floating-seal {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            opacity: 0.95;
+            animation: float 6s ease-in-out infinite, bobble 8s ease-in-out infinite;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px) rotate(-10deg);
+            }
+
+            50% {
+                transform: translateY(-30px) rotate(10deg);
+            }
+
+            100% {
+                transform: translateY(0px) rotate(-10deg);
+            }
+        }
+
+        @keyframes bobble {
+            0% {
+                left: calc(var(--start-x) - 15px);
+            }
+
+            50% {
+                left: calc(var(--start-x) + 15px);
+            }
+
+            100% {
+                left: calc(var(--start-x) - 15px);
+            }
+        }
+
+        /* 본문 콘텐츠 스타일 */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 6rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4rem;
+        }
+
+        /* 글래스모피즘 효과 카드 */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 4rem;
+            box-shadow: 0 10px 40px rgba(0, 100, 200, 0.15);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0, 100, 200, 0.25);
+        }
+
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Jua', sans-serif;
+            font-size: 4.5rem;
+            color: #0369a1;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 6px rgba(255, 255, 255, 0.9);
+            line-height: 1.2;
+        }
+
+        header p {
+            font-size: 1.5rem;
+            color: #0284c7;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-family: 'Jua', sans-serif;
+            font-size: 2.8rem;
+            color: #0c4a6e;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        p {
+            font-size: 1.3rem;
+            line-height: 1.9;
+            margin-bottom: 1.2rem;
+            color: #374151;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #bae6fd 0%, #e0f2fe 100%);
+            padding: 0 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #0369a1;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 2rem;
+            border-radius: 24px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            transition: transform 0.3s;
+        }
+
+        .feature-item:hover {
+            transform: scale(1.03);
+            background: #ffffff;
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            color: #0369a1;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #7dd3fc;
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 귀여운 물범 SVG 정의 -->
+    <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="cute-seal-svg" viewBox="0 0 100 100">
+            <!-- 머리 몸통 -->
+            <circle cx="50" cy="50" r="42" fill="#ffffff" stroke="#bae6fd" stroke-width="2" />
+            <!-- 눈 -->
+            <circle cx="34" cy="45" r="5" fill="#1f2937" />
+            <circle cx="66" cy="45" r="5" fill="#1f2937" />
+            <circle cx="32" cy="43.5" r="2" fill="#ffffff" />
+            <circle cx="64" cy="43.5" r="2" fill="#ffffff" />
+            <!-- 입 주변 (머즐) -->
+            <ellipse cx="50" cy="53" rx="12" ry="7" fill="#f3f4f6" />
+            <ellipse cx="50" cy="51" rx="5" ry="3" fill="#4b5563" /> <!-- 코 -->
+            <!-- 3 모양 입 -->
+            <path d="M 44 54 Q 50 58 50 54 Q 50 58 56 54" fill="none" stroke="#4b5563" stroke-width="1.8"
+                stroke-linecap="round" />
+            <!-- 발그레한 볼 -->
+            <ellipse cx="26" cy="53" rx="6" ry="3.5" fill="#fecaca" opacity="0.9" />
+            <ellipse cx="74" cy="53" rx="6" ry="3.5" fill="#fecaca" opacity="0.9" />
+            <!-- 수염 -->
+            <line x1="16" y1="48" x2="26" y2="50" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="14" y1="54" x2="25" y2="53" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="84" y1="48" x2="74" y2="50" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="86" y1="54" x2="75" y2="53" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" />
+        </symbol>
+    </svg>
+
+    <div id="water-surface">
+        <div id="seal-layer"></div>
+
+        <div class="content-wrapper">
+            <header class="glass-card">
+                <h1>하얗고 귀여운 물범<br>🦭</h1>
+                <p>바다의 마시멜로, 세상 무해한 귀여움의 결정체!</p>
+            </header>
+
+            <section class="glass-card">
+                <h2>✨ 물범(Seal)이란?</h2>
+                <p><span class="highlight">물범</span>은 해양 포유류 중 기각류에 속하는 동물입니다. 둥글둥글하고 통통한 몸매에 까맣고 커다란 눈망울이 조화를 이루어, 보기만
+                    해도 마음이 사르르 녹아내리는 매력을 자랑합니다.</p>
+                <p>특히 '하프물범'의 새끼는 태어난 지 얼마 되지 않았을 때 온몸이 새하얀 솜털로 덮여 있어 <span class="highlight">'바다의 강아지'</span> 혹은 고소한
+                    '바다의 마시멜로'라는 귀여운 별명을 가지고 있습니다.</p>
+            </section>
+
+            <section class="glass-card">
+                <h2>👀 생김새와 특징</h2>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">☁️</div>
+                        <div class="feature-title">새하얀 털옷</div>
+                        <p>얼음 위에서 포식자의 눈을 피하기 위한 완벽한 보호색! 만지면 구름처럼 푹신푹신한 털을 뽐냅니다.</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">✨</div>
+                        <div class="feature-title">우주 같은 눈망울</div>
+                        <p>어두운 물속에서도 앞을 잘 보기 위해 크게 진화한 까만 눈망울! 절대 거절할 수 없는 치명적인 매력입니다.</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🥔</div>
+                        <div class="feature-title">통통한 감자 몸매</div>
+                        <p>매서운 추위를 견디기 위한 두꺼운 지방층을 지녔습니다. 육지에서는 배를 바닥에 대고 통통 튕기며 이동합니다.</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">〰️</div>
+                        <div class="feature-title">고성능 수염 레이더</div>
+                        <p>물속의 미세한 진동을 감지합니다. 이 예민하고 귀여운 수염 덕분에 어두운 바다에서도 물고기를 쏙쏙 찾아냅니다.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="glass-card">
+                <h2>🌊 부드러운 물결을 느껴보세요</h2>
+                <p>지금 바로 마우스를 화면 위로 <span class="highlight">부드럽게 스쳐 지나가</span> 보세요! 잔잔한 바다 위에 물결이 터치하는 곳마다 일렁이는 모습을 감상하실
+                    수 있습니다.</p>
+                <p>하얗고 귀여운 물범들이 둥둥 떠다니는 평화로운 바다에서 편안한 힐링을 즐겨보세요.</p>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            // 1. jQuery Ripples (마우스 물결 효과)
+            try {
+                $('#water-surface').ripples({
+                    imageUrl: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
+                    crossOrigin: 'anonymous',
+                    resolution: 512,
+                    dropRadius: 25,   /* 스칠 때 물결 크기 */
+                    perturbance: 0.05 /* 물결 일그러짐 (현실감 부여) */
+                });
+
+                // 자동으로 가끔씩 물방울이 떨어지도록 설정
+                setInterval(function () {
+                    var $el = $('#water-surface');
+                    var x = Math.random() * $el.outerWidth();
+                    var y = Math.random() * $el.outerHeight();
+                    var dropRadius = 20 + Math.random() * 15;
+                    var strength = 0.04 + Math.random() * 0.04;
+                    $el.ripples('drop', x, y, dropRadius, strength);
+                }, 2500);
+            } catch (e) {
+                console.warn('Ripples error:', e);
+            }
+
+            // 2. 여러 귀여운 물범 얼굴 생성 (둥둥 떠다니는 효과)
+            const sealCount = 24; // 물범 얼굴 24개 생성
+            const $sealLayer = $('#seal-layer');
+            const layerHeight = Math.max(document.body.scrollHeight, window.innerHeight) || 2000;
+
+            for (let i = 0; i < sealCount; i++) {
+                // 랜덤 위치 (x는 0~95vw, y는 전체 높이에 분산)
+                const startX = Math.random() * 95;
+                const startY = Math.random() * layerHeight * 0.95;
+                // 크기: 60px ~ 130px 로 다양하게
+                const size = 60 + Math.random() * 70;
+                // 애니메이션 속도 및 딜레이
+                const animDuration = 5 + Math.random() * 5;
+                const delay = Math.random() * -10;
+
+                const svghtml = `
+                    <div class="floating-seal" style="
+                        top: ${startY}px; 
+                        left: ${startX}vw; 
+                        --start-x: ${startX}vw;
+                        width: ${size}px; 
+                        height: ${size}px;
+                        animation-duration: ${animDuration}s, ${animDuration + 3}s;
+                        animation-delay: ${delay}s, ${delay}s;
+                    ">
+                        <svg width="100%" height="100%">
+                            <use href="#cute-seal-svg"></use>
+                        </svg>
+                    </div>
+                `;
+                $sealLayer.append(svghtml);
+            }
+
+            // 리사이즈 시 물범 레이어 높이 재조정
+            $(window).resize(function () {
+                const newHeight = Math.max(document.body.scrollHeight, window.innerHeight);
+                $sealLayer.css('height', newHeight + 'px');
+            });
+        });
+    </script>
+</body>
+
+</html>
