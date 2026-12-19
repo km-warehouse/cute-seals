@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>물범 인형 받기 게임 🦭</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.ripples/0.5.3/jquery.ripples.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Noto Sans KR',sans-serif;color:#1f2937;background:#dff5ff;overflow-x:hidden}
+#game-background{position:relative;isolation:isolate;min-height:100vh;padding:28px 18px 50px;background-image:url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=80');background-size:cover;background-position:center;background-attachment:fixed}
+.page{position:relative;z-index:2;max-width:950px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
+.back-link{color:#0369a1;text-decoration:none;font-weight:700;background:rgba(255,255,255,.8);padding:10px 16px;border-radius:30px}
+h1{font-family:'Jua',sans-serif;color:#0369a1;font-size:clamp(2rem,5vw,3.3rem);text-align:center;text-shadow:2px 2px #fff;margin:12px 0}
+.subtitle{text-align:center;color:#075985;font-size:1.1rem;margin:0 0 24px}
+.game-card{background:rgba(255,255,255,.76);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:2px solid rgba(255,255,255,.9);border-radius:30px;padding:clamp(18px,4vw,38px);box-shadow:0 12px 35px rgba(2,132,199,.16)}
+#intro-screen{text-align:center}
+.big-emoji{font-size:4.5rem;margin:12px 0}
+.intro-copy{font-size:1.1rem;line-height:1.8;color:#334155;margin-bottom:18px}
+.guide{background:#f0f9ff;border-radius:20px;padding:20px 24px;text-align:left;margin:20px auto 24px;max-width:650px}
+.guide h2{font-family:'Jua',sans-serif;color:#0369a1;margin-bottom:10px;font-size:1.5rem}
+.guide ul{padding-left:22px;line-height:2;color:#334155}
+.game-btn{border:0;border-radius:50px;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;font-family:'Jua',sans-serif;font-size:1.25rem;padding:13px 30px;cursor:pointer;box-shadow:0 5px 15px rgba(2,132,199,.28);transition:transform .2s,box-shadow .2s}
+.game-btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 8px 20px rgba(2,132,199,.38)}
+.level-picker{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto 20px}
+.level-title{font-family:'Jua',sans-serif;color:#0369a1;font-size:1.3rem;margin-bottom:2px}
+.level-btn{width:min(100%,260px);background:rgba(255,255,255,.88);color:#0369a1;border:2px solid #7dd3fc;box-shadow:none;font-size:1.1rem;padding:10px 22px}
+.level-btn.selected{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border-color:#0284c7;box-shadow:0 5px 15px rgba(2,132,199,.25)}
+.level-description{font-size:.9rem;color:#475569;margin-top:2px}
+#game-area{display:none;position:relative;width:100%;height:clamp(390px,58vw,500px);overflow:hidden;border:3px solid #fff;border-radius:24px;background:linear-gradient(180deg,rgba(186,230,253,.72) 0%,rgba(224,242,254,.72) 65%,rgba(125,211,252,.78) 100%);backdrop-filter:blur(2px);box-shadow:inset 0 0 25px rgba(255,255,255,.6);touch-action:pan-y;user-select:none}
+#game-area:before{content:"🫧   🫧      🫧       🫧";position:absolute;top:34%;width:100%;text-align:center;font-size:2rem;opacity:.25;pointer-events:none}
+.game-hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;z-index:5}
+.hud-item{background:rgba(255,255,255,.92);border-radius:30px;padding:8px 14px;color:#0369a1;font-family:'Jua',sans-serif;font-size:1.15rem;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+#player{position:absolute;bottom:12px;left:50%;width:90px;height:125px;z-index:3;pointer-events:none}
+.basket{position:absolute;top:0;left:50%;transform:translateX(-50%);width:75px;height:25px;background:#b77935;border:4px solid #854d0e;border-top:0;border-radius:0 0 12px 12px}
+.basket:before{content:"";position:absolute;width:42px;height:12px;border:4px solid #854d0e;border-bottom:0;border-radius:30px 30px 0 0;left:50%;top:-13px;transform:translateX(-50%)}
+.head{position:absolute;width:30px;height:30px;border:4px solid #1f2937;border-radius:50%;left:50%;top:32px;transform:translateX(-50%);background:#fff}
+.body{position:absolute;width:4px;height:43px;background:#1f2937;left:50%;top:60px;transform:translateX(-50%)}
+.arm{position:absolute;width:45px;height:4px;background:#1f2937;top:72px;left:50%;transform:translateX(-50%)}
+.leg{position:absolute;width:4px;height:35px;background:#1f2937;top:99px;left:50%}
+.leg.left{transform:rotate(35deg);transform-origin:top}
+.leg.right{transform:rotate(-35deg);transform-origin:top}
+.falling-seal{position:absolute;width:43px;height:43px;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.15))}
+.falling-seal svg{width:100%;height:100%}
+#game-bottom{position:absolute;bottom:0;height:5px;background:rgba(255,255,255,.5);width:100%}
+#result-modal{display:none;position:absolute;inset:0;z-index:20;background:rgba(15,50,75,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px}
+.result-box{width:min(100%,420px);background:linear-gradient(145deg,#fff,#e0f2fe);border:4px solid white;border-radius:28px;padding:25px 20px;text-align:center;box-shadow:0 15px 50px rgba(0,0,0,.2);animation:popup .3s ease-out}
+@keyframes popup{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+.result-emoji{font-size:3.7rem;margin-bottom:8px}
+.result-box h2{font-family:'Jua',sans-serif;color:#0c4a6e;font-size:2rem;margin-bottom:10px}
+.result-box p{line-height:1.7;color:#334155}
+.result-detail{background:#fff;border-radius:15px;padding:12px;margin:14px 0;line-height:1.9}
+.result-score{font-family:'Jua',sans-serif;color:#0284c7;font-size:2.4rem;margin:10px 0 16px}
+.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.quit-btn{background:linear-gradient(135deg,#64748b,#94a3b8);box-shadow:0 5px 15px rgba(71,85,105,.2)}
+.hint{text-align:center;color:#64748b;font-size:.9rem;margin-top:14px}
+@media(max-width:560px){
+#game-background{padding:16px 10px 30px}
+.topbar{margin-bottom:12px}
+.hud-item{font-size:.92rem;padding:7px 9px}
+.guide{padding:16px}
+.guide li{font-size:.95rem}
+.result-box{padding:20px 14px}
+}
+</style>
+</head>
+
+<body>
+<div id="game-background">
+<div class="page">
+
+<div class="topbar">
+<a class="back-link" href="index.html">← 물범 소개로 돌아가기</a>
+<span aria-hidden="true">🦭 🫧</span>
+</div>
+
+<h1>🦭 물범 인형 받기 게임!</h1>
+<p class="subtitle">하늘에서 떨어지는 귀여운 물범 인형을 바구니로 받아보세요!</p>
+
+<section class="game-card">
+
+<div id="intro-screen">
+<div class="big-emoji">🧺 🦭</div>
+
+<p class="intro-copy">
+졸라맨을 움직여 떨어지는 물범 인형을 받아보세요!<br>
+많이 받을수록 점수가 올라가요.
+</p>
+
+<div class="guide">
+<h2>🎮 게임 조작 방법</h2>
+<ul>
+<li>게임은 총 <strong>30초</strong> 동안 진행되며, 선택한 난이도에 따라 물범 인형 50개, 80개 또는 120개가 차례로 떨어집니다.</li>
+<li>게임 화면 안에서 마우스를 좌우로 움직이면 졸라맨이 커서를 따라 움직입니다.</li>
+<li>모바일에서는 게임 화면을 손가락으로 좌우로 움직여 주세요.</li>
+<li>떨어지는 물범 인형을 머리 위 바구니로 받으세요.</li>
+<li>물범 인형 한 개당 <strong>100P</strong>를 획득합니다.</li>
+<li>시간이 끝나면 최종 점수와 다시하기/그만하기 버튼이 나타납니다.</li>
+</ul>
+</div>
+
+<div class="level-picker" role="group" aria-label="게임 난이도 선택">
+<p class="level-title">난이도를 선택해 주세요!</p>
+<button type="button" class="game-btn level-btn selected" data-level="beginner" aria-pressed="true">🌱 초급</button>
+<button type="button" class="game-btn level-btn" data-level="intermediate" aria-pressed="false">🌊 중급</button>
+<button type="button" class="game-btn level-btn" data-level="advanced" aria-pressed="false">🔥 고급</button>
+<p class="level-description" id="level-description">물범 인형 50개가 기존 속도로 떨어져요.</p>
+</div>
+
+<button class="game-btn" id="start-btn">🦭 게임 시작하기!</button>
+</div>
+
+<div id="game-area">
+<div class="game-hud">
+<div class="hud-item">⏱️ <span id="timer">30</span>초</div>
+<div class="hud-item">🦭 <span id="count">0</span>개</div>
+<div class="hud-item">💰 <span id="score">0</span>P</div>
+</div>
+
+<div id="player">
+<div class="basket"></div>
+<div class="head"></div>
+<div class="body"></div>
+<div class="arm"></div>
+<div class="leg left"></div>
+<div class="leg right"></div>
+</div>
+
+<div id="game-bottom"></div>
+
+<div id="result-modal">
+<div class="result-box">
+<div class="result-emoji">🎉🦭</div>
+<h2>게임 종료!</h2>
+<p>물범 인형 받기 미션 완료!</p>
+<div class="result-detail">
+받은 물범 인형 <strong id="final-count">0</strong>개<br>
+인형 한 개당 100P
+</div>
+<div class="result-score"><span id="final-score">0</span> P</div>
+<p style="margin-bottom:16px">정말 잘했어요! 💙</p>
+<div class="result-actions">
+<button class="game-btn" id="restart-btn">🔄 다시하기</button>
+<button class="game-btn quit-btn" id="quit-btn">그만하기</button>
+</div>
+</div>
+</div>
+</div>
+
+<p class="hint">💡 게임 중 마우스 포인터의 좌우 위치를 따라 졸라맨이 움직여요.</p>
+</section>
+</div>
+</div>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="cute-seal-svg" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="42" fill="#fff" stroke="#bae6fd" stroke-width="2"/>
+<circle cx="34" cy="45" r="5" fill="#1f2937"/>
+<circle cx="66" cy="45" r="5" fill="#1f2937"/>
+<circle cx="32" cy="43.5" r="2" fill="#fff"/>
+<circle cx="64" cy="43.5" r="2" fill="#fff"/>
+<ellipse cx="50" cy="53" rx="12" ry="7" fill="#f3f4f6"/>
+<ellipse cx="50" cy="51" rx="5" ry="3" fill="#4b5563"/>
+<path d="M44 54 Q50 58 50 54 Q50 58 56 54" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round"/>
+<ellipse cx="26" cy="53" rx="6" ry="3.5" fill="#fecaca"/>
+<ellipse cx="74" cy="53" rx="6" ry="3.5" fill="#fecaca"/>
+<line x1="16" y1="48" x2="26" y2="50" stroke="#d1d5db" stroke-width="1.5"/>
+<line x1="14" y1="54" x2="25" y2="53" stroke="#d1d5db" stroke-width="1.5"/>
+<line x1="84" y1="48" x2="74" y2="50" stroke="#d1d5db" stroke-width="1.5"/>
+<line x1="86" y1="54" x2="75" y2="53" stroke="#d1d5db" stroke-width="1.5"/>
+</symbol>
+</svg>
+
+<script>
+$(function(){
+try{
+  $('#game-background').ripples({
+    imageUrl:'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=80',
+    crossOrigin:'anonymous',
+    resolution:512,
+    dropRadius:25,
+    perturbance:.05
+  });
+
+  setInterval(function(){
+    try{
+      const $bg=$('#game-background');
+      $bg.ripples(
+        'drop',
+        Math.random()*$bg.outerWidth(),
+        Math.random()*$bg.outerHeight(),
+        20+Math.random()*15,
+        .04+Math.random()*.04
+      );
+    }catch(e){}
+  },2500);
+}catch(e){
+  console.warn('Ripples error:',e);
+}
+});
+
+(() => {
+const GAME_DURATION=30;
+const POINT_PER_SEAL=100;
+const SEAL_SIZE=43;
+const PLAYER_WIDTH=90;
+
+const area=document.getElementById('game-area');
+const player=document.getElementById('player');
+const intro=document.getElementById('intro-screen');
+const startBtn=document.getElementById('start-btn');
+
+const levelButtons=document.querySelectorAll('.level-btn');
+const levelDescription=document.getElementById('level-description');
+
+// 난이도별 낙하 속도와 총 인형 수
+const levelSettings={
+  beginner:{
+    name:'초급',
+    multiplier:1,
+    totalSeals:50,
+    description:'물범 인형 50개가 기존 속도로 떨어져요.'
+  },
+  intermediate:{
+    name:'중급',
+    multiplier:3,
+    totalSeals:80,
+    description:'물범 인형 80개가 초급보다 3배 빠르게 떨어져요.'
+  },
+  advanced:{
+    name:'고급',
+    multiplier:6,
+    totalSeals:120,
+    description:'물범 인형 120개가 초급보다 6배 빠르게 떨어져요.'
+  }
+};
+
+let selectedLevel='beginner';
+
+levelButtons.forEach(button=>{
+  button.addEventListener('click',()=>{
+    selectedLevel=button.dataset.level;
+
+    levelButtons.forEach(item=>{
+      const selected=item===button;
+      item.classList.toggle('selected',selected);
+      item.setAttribute('aria-pressed',String(selected));
+    });
+
+    levelDescription.textContent=levelSettings[selectedLevel].description;
+  });
+});
+
+const restartBtn=document.getElementById('restart-btn');
+const quitBtn=document.getElementById('quit-btn');
+const modal=document.getElementById('result-modal');
+
+const timerDisplay=document.getElementById('timer');
+const countDisplay=document.getElementById('count');
+const scoreDisplay=document.getElementById('score');
+
+const finalCount=document.getElementById('final-count');
+const finalScore=document.getElementById('final-score');
+
+let gameRunning=false;
+let remainingTime=GAME_DURATION;
+let caughtCount=0;
+let score=0;
+let gameTimer=null;
+let animationFrame=null;
+let lastSpawn=0;
+let playerX=0;
+let fallingSeals=[];
+
+// 이번 게임에서 생성한 인형 수와 생성 간격
+let spawnedCount=0;
+let spawnInterval=0;
+
+function setPlayerPosition(centerX){
+  const maxX=Math.max(0,area.clientWidth-PLAYER_WIDTH);
+  playerX=Math.max(0,Math.min(centerX-PLAYER_WIDTH/2,maxX));
+  player.style.left=playerX+'px';
+}
+
+function moveToPointer(clientX){
+  if(!gameRunning)return;
+
+  const rect=area.getBoundingClientRect();
+  setPlayerPosition(clientX-rect.left);
+}
+
+document.addEventListener('pointermove',e=>{
+  if(gameRunning&&e.pointerType!=='touch'){
+    moveToPointer(e.clientX);
+  }
+});
+
+area.addEventListener('pointermove',e=>{
+  if(gameRunning&&e.pointerType==='touch'){
+    moveToPointer(e.clientX);
+  }
+});
+
+function clearFalling(){
+  fallingSeals.forEach(s=>s.element.remove());
+  fallingSeals=[];
+}
+
+function createFallingSeal(){
+  const el=document.createElement('div');
+  el.className='falling-seal';
+  el.innerHTML='<svg viewBox="0 0 100 100"><use href="#cute-seal-svg"></use></svg>';
+
+  const x=Math.random()*Math.max(1,area.clientWidth-SEAL_SIZE);
+
+  el.style.left=x+'px';
+  el.style.top='-50px';
+  area.appendChild(el);
+
+  fallingSeals.push({
+    element:el,
+    x,
+    y:-50,
+    speed:(2.5+Math.random()*2)*levelSettings[selectedLevel].multiplier
+  });
+}
+
+function checkCollision(seal){
+  const playerTop=player.offsetTop;
+  const basketLeft=playerX+5;
+  const basketRight=playerX+PLAYER_WIDTH-5;
+
+  return seal.x+SEAL_SIZE>basketLeft&&
+    seal.x<basketRight&&
+    seal.y+SEAL_SIZE>=playerTop&&
+    seal.y<=playerTop+28;
+}
+
+function catchSeal(i){
+  fallingSeals[i].element.remove();
+  fallingSeals.splice(i,1);
+
+  caughtCount++;
+  score=caughtCount*POINT_PER_SEAL;
+
+  countDisplay.textContent=caughtCount;
+  scoreDisplay.textContent=score;
+}
+
+function gameLoop(timestamp){
+  if(!gameRunning)return;
+
+  const targetCount=levelSettings[selectedLevel].totalSeals;
+
+  // 선택한 난이도의 목표 수량까지 인형을 생성
+  if(
+    spawnedCount<targetCount&&
+    (!lastSpawn||timestamp-lastSpawn>=spawnInterval)
+  ){
+    createFallingSeal();
+    spawnedCount++;
+    lastSpawn=timestamp;
+  }
+
+  for(let i=fallingSeals.length-1;i>=0;i--){
+    const s=fallingSeals[i];
+
+    s.y+=s.speed;
+    s.element.style.top=s.y+'px';
+
+    if(checkCollision(s)){
+      catchSeal(i);
+      continue;
+    }
+
+    if(s.y>area.clientHeight){
+      s.element.remove();
+      fallingSeals.splice(i,1);
+    }
+  }
+
+  animationFrame=requestAnimationFrame(gameLoop);
+}
+
+function stopGame(){
+  gameRunning=false;
+
+  clearInterval(gameTimer);
+  gameTimer=null;
+
+  if(animationFrame){
+    cancelAnimationFrame(animationFrame);
+  }
+
+  animationFrame=null;
+  clearFalling();
+}
+
+function startGame(){
+  stopGame();
+
+  remainingTime=GAME_DURATION;
+  caughtCount=0;
+  score=0;
+  lastSpawn=0;
+
+  // 게임 시작 시 생성 수량 초기화
+  spawnedCount=0;
+
+  // 30초 동안 선택한 수량이 모두 생성되도록 간격 계산
+  spawnInterval=
+    (GAME_DURATION*1000)/levelSettings[selectedLevel].totalSeals;
+
+  timerDisplay.textContent=remainingTime;
+  countDisplay.textContent=0;
+  scoreDisplay.textContent=0;
+
+  modal.style.display='none';
+  intro.style.display='none';
+  area.style.display='block';
+
+  gameRunning=true;
+  setPlayerPosition(area.clientWidth/2);
+
+  gameTimer=setInterval(()=>{
+    remainingTime--;
+    timerDisplay.textContent=remainingTime;
+
+    if(remainingTime<=0){
+      endGame();
+    }
+  },1000);
+
+  animationFrame=requestAnimationFrame(gameLoop);
+}
+
+function endGame(){
+  if(!gameRunning)return;
+
+  stopGame();
+
+  finalCount.textContent=caughtCount;
+  finalScore.textContent=score;
+
+  modal.style.display='flex';
+}
+
+function quitToIntro(){
+  stopGame();
+
+  modal.style.display='none';
+  area.style.display='none';
+  intro.style.display='block';
+
+  remainingTime=GAME_DURATION;
+  caughtCount=0;
+  score=0;
+
+  timerDisplay.textContent=GAME_DURATION;
+  countDisplay.textContent=0;
+  scoreDisplay.textContent=0;
+}
+
+startBtn.addEventListener('click',startGame);
+restartBtn.addEventListener('click',startGame);
+quitBtn.addEventListener('click',quitToIntro);
+
+window.addEventListener('resize',()=>{
+  if(gameRunning){
+    setPlayerPosition(
+      Math.min(
+        playerX+PLAYER_WIDTH/2,
+        area.clientWidth-PLAYER_WIDTH/2
+      )
+    );
+  }
+});
+})();
+</script>
+</body>
+</html>
