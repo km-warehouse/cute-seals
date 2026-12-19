@@ -61,8 +61,8 @@ html, body {
     cursor: pointer;
     transform-origin: center;
     animation:
-        float 6s ease-in-out infinite,
-        bobble 8s ease-in-out infinite;
+        float var(--float-duration, 6s) ease-in-out infinite,
+        bobble var(--bobble-duration, 8s) ease-in-out infinite;
     filter: drop-shadow(0 4px 6px rgba(0,0,0,.15));
     will-change: transform;
 }
@@ -80,14 +80,23 @@ html, body {
     z-index: 5;
 }
 
-/* 커서가 물범 위에 있을 때 흔들흔들 */
+/* 커서가 닿은 물범은 5배 빠르게 움직임 */
 .floating-seal.is-hovered {
     z-index: 20;
     filter: drop-shadow(0 10px 14px rgba(0,100,200,.35));
+    animation-duration:
+        var(--hover-float-duration, 1.2s),
+        var(--hover-bobble-duration, 1.6s);
 }
 
+/* 커서가 닿으면 흔들흔들 */
 .floating-seal.is-hovered svg {
     animation: cursorWiggle .22s ease-in-out infinite alternate;
+}
+
+/* 클릭한 물범은 5초 동안 신나게 춤추기 */
+.floating-seal.is-dancing svg {
+    animation: sealDance .12s linear infinite;
 }
 
 /* 물범 기본 둥둥 움직임 */
@@ -109,7 +118,7 @@ html, body {
     }
 }
 
-/* 마우스 커서가 닿았을 때 좌우·상하로 흔들리는 모션 */
+/* 커서가 닿았을 때 흔들리는 모션 */
 @keyframes cursorWiggle {
     0% {
         transform: translate(-3px,-2px) rotate(-9deg) scale(1.02);
@@ -126,6 +135,19 @@ html, body {
     100% {
         transform: translate(-3px,-2px) rotate(-9deg) scale(1.02);
     }
+}
+
+/* 클릭했을 때 격렬하게 춤추는 모션 */
+@keyframes sealDance {
+    0%   { transform: translate(0,0) rotate(-22deg) scale(1.08, .92); }
+    12%  { transform: translate(-9px,-8px) rotate(24deg) scale(.92, 1.12); }
+    25%  { transform: translate(8px,5px) rotate(-30deg) scale(1.13, .9); }
+    37%  { transform: translate(-7px,9px) rotate(28deg) scale(.9, 1.13); }
+    50%  { transform: translate(9px,-7px) rotate(-24deg) scale(1.12, .92); }
+    62%  { transform: translate(-8px,-5px) rotate(32deg) scale(.92, 1.1); }
+    75%  { transform: translate(7px,8px) rotate(-28deg) scale(1.1, .9); }
+    87%  { transform: translate(-5px,-8px) rotate(25deg) scale(.94, 1.1); }
+    100% { transform: translate(0,0) rotate(-22deg) scale(1.08, .92); }
 }
 
 /* 본문 콘텐츠 */
@@ -545,7 +567,10 @@ $(function() {
                         --start-x:${x}vw;
                         width:${size}px;
                         height:${size}px;
-                        animation-duration:${duration}s,${duration+3}s;
+                        --float-duration:${duration}s;
+                        --bobble-duration:${duration+3}s;
+                        --hover-float-duration:${duration/5}s;
+                        --hover-bobble-duration:${(duration+3)/5}s;
                         animation-delay:${delay}s,${delay}s;
                     ">
                     <svg viewBox="0 0 100 100">
@@ -555,13 +580,35 @@ $(function() {
             `);
         }
 
-        /* 마우스 커서가 닿으면 흔들흔들 모션 시작 */
+        /* 커서가 닿으면 가속, 클릭하면 5초간 춤추기 */
         $layer.find('.floating-seal')
             .on('pointerenter', function() {
                 $(this).addClass('is-hovered');
             })
             .on('pointerleave', function() {
                 $(this).removeClass('is-hovered');
+            })
+            .on('click', function() {
+                const $seal = $(this);
+                const previousTimer = $seal.data('danceTimer');
+
+                // 춤추는 중 다시 클릭하면 타이머를 새로 시작
+                if (previousTimer) {
+                    clearTimeout(previousTimer);
+                }
+
+                // 춤 애니메이션을 처음부터 다시 시작
+                $seal.removeClass('is-dancing');
+                void this.offsetWidth;
+                $seal.addClass('is-dancing');
+
+                // 5초 후 춤 동작 종료
+                const danceTimer = setTimeout(function() {
+                    $seal.removeClass('is-dancing');
+                    $seal.removeData('danceTimer');
+                }, 5000);
+
+                $seal.data('danceTimer', danceTimer);
             });
     }
 
