@@ -1,1221 +1,591 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>하얗고 귀여운 물범 🦭</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@300;400;700&display=swap"
-          rel="stylesheet">
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.ripples/0.5.3/jquery.ripples.min.js"></script>
-
-    <style>
-        :root {
-            --primary-bg: #e0f2fe;
-            --glass-bg: rgba(255,255,255,0.75);
-            --glass-border: rgba(255,255,255,0.9);
-            --text-dark: #1f2937;
-            --blue: #0284c7;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            scroll-behavior: smooth;
-        }
-
-        body, html {
-            width: 100%;
-            min-height: 100%;
-            font-family: 'Noto Sans KR', sans-serif;
-            color: var(--text-dark);
-            overflow-x: hidden;
-            background: var(--primary-bg);
-        }
-
-        #water-surface {
-            width: 100%;
-            min-height: 100vh;
-            position: relative;
-            background-image: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=80');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
-
-        /* 떠다니는 물범 */
-
-        #seal-layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 1;
-        }
-
-        .floating-seal {
-            position: absolute;
-            opacity: 0.95;
-            pointer-events: auto;
-            cursor: pointer;
-            transform-origin: center;
-            animation: float 6s ease-in-out infinite,
-                       bobble 8s ease-in-out infinite;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
-            transition: filter 0.2s;
-            will-change: transform;
-        }
-
-        .floating-seal:hover {
-            animation: sealBounce 0.55s ease-in-out infinite alternate;
-            filter: drop-shadow(0 10px 12px rgba(0,100,200,0.3));
-            z-index: 5;
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0) rotate(-10deg);
-            }
-            50% {
-                transform: translateY(-30px) rotate(10deg);
-            }
-        }
-
-        @keyframes bobble {
-            0%, 100% {
-                left: calc(var(--start-x) - 15px);
-            }
-            50% {
-                left: calc(var(--start-x) + 15px);
-            }
-        }
-
-        @keyframes sealBounce {
-            0% {
-                transform: translateY(0) scale(1);
-            }
-            100% {
-                transform: translateY(-22px) scale(1.12);
-            }
-        }
-
-        /* 본문 */
-
-        .content-wrapper {
-            position: relative;
-            z-index: 10;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 6rem 2rem;
-            display: flex;
-            flex-direction: column;
-            gap: 4rem;
-        }
-
-        .glass-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 2px solid var(--glass-border);
-            border-radius: 32px;
-            padding: 4rem;
-            box-shadow: 0 10px 40px rgba(0,100,200,0.15);
-            transition: transform 0.4s ease, box-shadow 0.4s ease;
-        }
-
-        .glass-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 50px rgba(0,100,200,0.2);
-        }
-
-        header {
-            text-align: center;
-        }
-
-        h1 {
-            font-family: 'Jua', sans-serif;
-            font-size: 4.5rem;
-            color: #0369a1;
-            margin-bottom: 1rem;
-            text-shadow: 3px 3px 6px rgba(255,255,255,0.9);
-            line-height: 1.2;
-        }
-
-        header p {
-            font-size: 1.5rem;
-            color: #0284c7;
-            font-weight: 700;
-        }
-
-        h2 {
-            font-family: 'Jua', sans-serif;
-            font-size: 2.8rem;
-            color: #0c4a6e;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        p {
-            font-size: 1.3rem;
-            line-height: 1.9;
-            margin-bottom: 1.2rem;
-            color: #374151;
-        }
-
-        .highlight {
-            background: linear-gradient(120deg,#bae6fd 0%,#e0f2fe 100%);
-            padding: 0 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            color: #0369a1;
-        }
-
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-        }
-
-        .feature-item {
-            background: rgba(255,255,255,0.85);
-            padding: 2rem;
-            border-radius: 24px;
-            text-align: center;
-            border: 2px solid rgba(255,255,255,0.9);
-            transition: transform 0.3s;
-        }
-
-        .feature-item:hover {
-            transform: scale(1.03);
-            background: #fff;
-        }
-
-        .feature-icon {
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .feature-title {
-            font-family: 'Jua', sans-serif;
-            font-size: 1.6rem;
-            margin-bottom: 1rem;
-            color: #0369a1;
-        }
-
-        /* 게임 안내 */
-
-        .game-intro {
-            text-align: center;
-        }
-
-        .game-intro .game-emoji {
-            font-size: 5rem;
-            margin: 1rem 0;
-        }
-
-        .game-guide {
-            background: rgba(255,255,255,0.8);
-            border-radius: 20px;
-            padding: 1.5rem;
-            margin: 2rem 0;
-            text-align: left;
-        }
-
-        .game-guide li {
-            font-size: 1.1rem;
-            line-height: 2;
-            margin-left: 1.5rem;
-        }
-
-        .game-btn {
-            border: none;
-            border-radius: 50px;
-            background: linear-gradient(135deg,#0284c7,#38bdf8);
-            color: white;
-            font-family: 'Jua', sans-serif;
-            font-size: 1.5rem;
-            padding: 15px 40px;
-            cursor: pointer;
-            box-shadow: 0 5px 15px rgba(2,132,199,0.3);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .game-btn:hover {
-            transform: translateY(-3px) scale(1.04);
-            box-shadow: 0 8px 20px rgba(2,132,199,0.4);
-        }
-
-        /* 게임 화면 */
-
-        #game-area {
-            position: relative;
-            width: 100%;
-            height: 430px;
-            margin-top: 2rem;
-            border-radius: 24px;
-            overflow: hidden;
-            background: linear-gradient(
-                180deg,
-                #bae6fd 0%,
-                #e0f2fe 65%,
-                #7dd3fc 100%
-            );
-            border: 3px solid white;
-            box-shadow: inset 0 0 25px rgba(255,255,255,0.6);
-            display: none;
-            touch-action: none;
-            user-select: none;
-        }
-
-        #game-area::before {
-            content: "🫧  🫧       🫧       🫧";
-            position: absolute;
-            top: 35%;
-            width: 100%;
-            text-align: center;
-            font-size: 2rem;
-            opacity: 0.25;
-            pointer-events: none;
-        }
-
-        .game-hud {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            right: 12px;
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            z-index: 5;
-        }
-
-        .hud-item {
-            background: rgba(255,255,255,0.9);
-            border-radius: 30px;
-            padding: 8px 15px;
-            color: #0369a1;
-            font-family: 'Jua', sans-serif;
-            font-size: 1.2rem;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
-        }
-
-        #player {
-            position: absolute;
-            bottom: 12px;
-            left: 50%;
-            width: 90px;
-            height: 125px;
-            transform: translateX(-50%);
-            z-index: 3;
-            cursor: grab;
-        }
-
-        #player .basket {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 75px;
-            height: 25px;
-            background: #b77935;
-            border: 4px solid #854d0e;
-            border-top: none;
-            border-radius: 0 0 12px 12px;
-        }
-
-        #player .basket::before {
-            content: "";
-            position: absolute;
-            width: 42px;
-            height: 12px;
-            border: 4px solid #854d0e;
-            border-bottom: none;
-            border-radius: 30px 30px 0 0;
-            left: 50%;
-            top: -13px;
-            transform: translateX(-50%);
-        }
-
-        #player .head {
-            position: absolute;
-            width: 30px;
-            height: 30px;
-            border: 4px solid #1f2937;
-            border-radius: 50%;
-            left: 50%;
-            top: 32px;
-            transform: translateX(-50%);
-            background: #fff;
-        }
-
-        #player .body {
-            position: absolute;
-            width: 4px;
-            height: 43px;
-            background: #1f2937;
-            left: 50%;
-            top: 60px;
-            transform: translateX(-50%);
-        }
-
-        #player .arm {
-            position: absolute;
-            width: 45px;
-            height: 4px;
-            background: #1f2937;
-            top: 72px;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        #player .leg {
-            position: absolute;
-            width: 4px;
-            height: 35px;
-            background: #1f2937;
-            top: 99px;
-            left: 50%;
-        }
-
-        #player .leg.left {
-            transform: rotate(35deg);
-            transform-origin: top;
-        }
-
-        #player .leg.right {
-            transform: rotate(-35deg);
-            transform-origin: top;
-        }
-
-        .falling-seal {
-            position: absolute;
-            width: 43px;
-            height: 43px;
-            z-index: 2;
-            pointer-events: none;
-            filter: drop-shadow(0 3px 3px rgba(0,0,0,0.15));
-        }
-
-        .falling-seal svg {
-            width: 100%;
-            height: 100%;
-        }
-
-        #game-bottom {
-            position: absolute;
-            bottom: 0;
-            height: 5px;
-            background: rgba(255,255,255,0.5);
-            width: 100%;
-        }
-
-        /* 결과 팝업 */
-
-        #result-modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            background: rgba(15,50,75,0.6);
-            backdrop-filter: blur(6px);
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .result-box {
-            width: 100%;
-            max-width: 420px;
-            background: linear-gradient(145deg,#fff,#e0f2fe);
-            border: 4px solid white;
-            border-radius: 30px;
-            padding: 35px 25px;
-            text-align: center;
-            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
-            animation: popup 0.4s ease-out;
-        }
-
-        @keyframes popup {
-            from {
-                transform: scale(0.7);
-                opacity: 0;
-            }
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        .result-emoji {
-            font-size: 5rem;
-            margin-bottom: 10px;
-        }
-
-        .result-box h2 {
-            display: block;
-            font-size: 2.3rem;
-            margin-bottom: 15px;
-        }
-
-        .result-score {
-            font-family: 'Jua', sans-serif;
-            color: #0284c7;
-            font-size: 2.5rem;
-            margin: 15px 0;
-        }
-
-        .result-detail {
-            background: white;
-            border-radius: 15px;
-            padding: 15px;
-            margin: 20px 0;
-            font-size: 1.15rem;
-            line-height: 2;
-        }
-
-        /* 스크롤바 */
-
-        ::-webkit-scrollbar {
-            width: 12px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #e0f2fe;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #7dd3fc;
-            border-radius: 6px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #38bdf8;
-        }
-
-        /* 반응형 */
-
-        @media (max-width: 767px) {
-            .content-wrapper {
-                padding: 3rem 1rem;
-                gap: 2rem;
-            }
-
-            .glass-card {
-                padding: 2rem 1.3rem;
-                border-radius: 24px;
-            }
-
-            h1 {
-                font-size: 2.7rem;
-            }
-
-            h2 {
-                font-size: 2rem;
-            }
-
-            p {
-                font-size: 1.05rem;
-            }
-
-            header p {
-                font-size: 1.1rem;
-            }
-
-            .feature-grid {
-                grid-template-columns: 1fr;
-            }
-
-            #game-area {
-                height: 400px;
-            }
-
-            .hud-item {
-                font-size: 1rem;
-                padding: 7px 11px;
-            }
-
-            .floating-seal {
-                opacity: 0.8;
-            }
-        }
-
-        @media (min-width: 768px) and (max-width: 1023px) {
-            .content-wrapper {
-                max-width: 750px;
-            }
-
-            .glass-card {
-                padding: 3rem;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .floating-seal,
-            .glass-card,
-            .feature-item {
-                transition: none;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>하얗고 귀여운 물범 🦭</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.ripples/0.5.3/jquery.ripples.min.js"></script>
+
+<style>
+:root {
+    --primary-bg: #e0f2fe;
+    --glass-bg: rgba(255,255,255,.75);
+    --glass-border: rgba(255,255,255,.9);
+    --text-dark: #1f2937;
+    --blue: #0284c7;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text-dark);
+    overflow-x: hidden;
+    background: var(--primary-bg);
+}
+
+#water-surface {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+    background-image: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+/* 물범 아이콘 레이어 */
+#seal-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.floating-seal {
+    position: absolute;
+    opacity: .95;
+    pointer-events: auto;
+    cursor: pointer;
+    transform-origin: center;
+    animation:
+        float 6s ease-in-out infinite,
+        bobble 8s ease-in-out infinite;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.15));
+    will-change: transform;
+}
+
+.floating-seal svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transform-origin: center;
+    will-change: transform;
+}
+
+.floating-seal:hover {
+    filter: drop-shadow(0 10px 12px rgba(0,100,200,.3));
+    z-index: 5;
+}
+
+/* 커서가 물범 위에 있을 때 흔들흔들 */
+.floating-seal.is-hovered {
+    z-index: 20;
+    filter: drop-shadow(0 10px 14px rgba(0,100,200,.35));
+}
+
+.floating-seal.is-hovered svg {
+    animation: cursorWiggle .22s ease-in-out infinite alternate;
+}
+
+/* 물범 기본 둥둥 움직임 */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(-10deg);
+    }
+    50% {
+        transform: translateY(-30px) rotate(10deg);
+    }
+}
+
+@keyframes bobble {
+    0%, 100% {
+        left: calc(var(--start-x) - 15px);
+    }
+    50% {
+        left: calc(var(--start-x) + 15px);
+    }
+}
+
+/* 마우스 커서가 닿았을 때 좌우·상하로 흔들리는 모션 */
+@keyframes cursorWiggle {
+    0% {
+        transform: translate(-3px,-2px) rotate(-9deg) scale(1.02);
+    }
+    25% {
+        transform: translate(2px,-5px) rotate(7deg) scale(1.05);
+    }
+    50% {
+        transform: translate(4px,1px) rotate(10deg) scale(1.02);
+    }
+    75% {
+        transform: translate(-2px,3px) rotate(-7deg) scale(1.04);
+    }
+    100% {
+        transform: translate(-3px,-2px) rotate(-9deg) scale(1.02);
+    }
+}
+
+/* 본문 콘텐츠 */
+.content-wrapper {
+    position: relative;
+    z-index: 10;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 6rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+}
+
+/* 글래스모피즘 카드 */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 2px solid var(--glass-border);
+    border-radius: 32px;
+    padding: 4rem;
+    box-shadow: 0 10px 40px rgba(0,100,200,.15);
+    transition: transform .4s ease, box-shadow .4s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(0,100,200,.2);
+}
+
+header {
+    text-align: center;
+}
+
+h1 {
+    font-family: 'Jua', sans-serif;
+    font-size: 4.5rem;
+    color: #0369a1;
+    margin-bottom: 1rem;
+    text-shadow: 3px 3px 6px rgba(255,255,255,.9);
+    line-height: 1.2;
+}
+
+header p {
+    font-size: 1.5rem;
+    color: #0284c7;
+    font-weight: 700;
+}
+
+h2 {
+    font-family: 'Jua', sans-serif;
+    font-size: 2.8rem;
+    color: #0c4a6e;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+p {
+    font-size: 1.3rem;
+    line-height: 1.9;
+    margin-bottom: 1.2rem;
+    color: #374151;
+}
+
+.highlight {
+    background: linear-gradient(120deg,#bae6fd 0%,#e0f2fe 100%);
+    padding: 0 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    color: #0369a1;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+.feature-item {
+    background: rgba(255,255,255,.85);
+    padding: 2rem;
+    border-radius: 24px;
+    text-align: center;
+    border: 2px solid rgba(255,255,255,.9);
+    transition: transform .3s;
+}
+
+.feature-item:hover {
+    transform: scale(1.03);
+    background: #fff;
+}
+
+.feature-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+}
+
+.feature-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    color: #0369a1;
+}
+
+/* 미니게임 이동 버튼 */
+.game-link-wrap {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.game-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    border: 2px solid rgba(255,255,255,.9);
+    border-radius: 999px;
+    padding: 13px 22px;
+    background: linear-gradient(135deg,#0284c7,#38bdf8);
+    color: #fff;
+    font-family: 'Jua', sans-serif;
+    font-size: 1.2rem;
+    box-shadow: 0 6px 20px rgba(2,132,199,.3);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.game-link:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 9px 24px rgba(2,132,199,.4);
+}
+
+footer {
+    text-align: center;
+    color: #075985;
+    font-size: .95rem;
+    padding: 0 1rem 2rem;
+    position: relative;
+    z-index: 10;
+}
+
+/* 스크롤바 */
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e0f2fe;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #7dd3fc;
+    border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #38bdf8;
+}
+
+/* 모바일 */
+@media(max-width:767px) {
+    .content-wrapper {
+        padding: 6rem 1rem 3rem;
+        gap: 2rem;
+    }
+
+    .glass-card {
+        padding: 2rem 1.3rem;
+        border-radius: 24px;
+    }
+
+    h1 {
+        font-size: 2.7rem;
+    }
+
+    h2 {
+        font-size: 2rem;
+    }
+
+    p {
+        font-size: 1.05rem;
+    }
+
+    header p {
+        font-size: 1.1rem;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .floating-seal {
+        opacity: .8;
+    }
+
+    .game-link-wrap {
+        top: 10px;
+        right: 10px;
+    }
+
+    .game-link {
+        font-size: 1rem;
+        padding: 10px 15px;
+    }
+}
+
+@media(min-width:768px) and (max-width:1023px) {
+    .content-wrapper {
+        max-width: 750px;
+    }
+
+    .glass-card {
+        padding: 3rem;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .floating-seal,
+    .glass-card,
+    .feature-item {
+        transition: none;
+    }
+
+    .floating-seal.is-hovered svg {
+        animation: none;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <!-- 물범 SVG -->
-    <svg style="display:none;" xmlns="http://www.w3.org/2000/svg">
-        <symbol id="cute-seal-svg" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="42"
-                    fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>
+<!-- 미니게임 이동 버튼 -->
+<div class="game-link-wrap">
+    <a class="game-link" href="game.html">🦭 미니게임 하러가기</a>
+</div>
 
-            <circle cx="34" cy="45" r="5" fill="#1f2937"/>
-            <circle cx="66" cy="45" r="5" fill="#1f2937"/>
+<!-- 귀여운 물범 SVG -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="cute-seal-svg" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="42" fill="#fff" stroke="#bae6fd" stroke-width="2"/>
+    <circle cx="34" cy="45" r="5" fill="#1f2937"/>
+    <circle cx="66" cy="45" r="5" fill="#1f2937"/>
+    <circle cx="32" cy="43.5" r="2" fill="#fff"/>
+    <circle cx="64" cy="43.5" r="2" fill="#fff"/>
+    <ellipse cx="50" cy="53" rx="12" ry="7" fill="#f3f4f6"/>
+    <ellipse cx="50" cy="51" rx="5" ry="3" fill="#4b5563"/>
+    <path d="M44 54 Q50 58 50 54 Q50 58 56 54"
+        fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="26" cy="53" rx="6" ry="3.5" fill="#fecaca" opacity=".9"/>
+    <ellipse cx="74" cy="53" rx="6" ry="3.5" fill="#fecaca" opacity=".9"/>
+    <line x1="16" y1="48" x2="26" y2="50" stroke="#d1d5db" stroke-width="1.5"/>
+    <line x1="14" y1="54" x2="25" y2="53" stroke="#d1d5db" stroke-width="1.5"/>
+    <line x1="84" y1="48" x2="74" y2="50" stroke="#d1d5db" stroke-width="1.5"/>
+    <line x1="86" y1="54" x2="75" y2="53" stroke="#d1d5db" stroke-width="1.5"/>
+</symbol>
+</svg>
 
-            <circle cx="32" cy="43.5" r="2" fill="#ffffff"/>
-            <circle cx="64" cy="43.5" r="2" fill="#ffffff"/>
+<div id="water-surface">
+<div id="seal-layer"></div>
 
-            <ellipse cx="50" cy="53" rx="12" ry="7" fill="#f3f4f6"/>
-            <ellipse cx="50" cy="51" rx="5" ry="3" fill="#4b5563"/>
+<main class="content-wrapper">
 
-            <path d="M44 54 Q50 58 50 54 Q50 58 56 54"
-                  fill="none" stroke="#4b5563"
-                  stroke-width="1.8" stroke-linecap="round"/>
+    <header class="glass-card">
+        <h1>하얗고 귀여운 물범<br>🦭</h1>
+        <p>바다의 마시멜로, 세상 무해한 귀여움의 결정체!</p>
+    </header>
 
-            <ellipse cx="26" cy="53" rx="6" ry="3.5"
-                     fill="#fecaca" opacity="0.9"/>
-            <ellipse cx="74" cy="53" rx="6" ry="3.5"
-                     fill="#fecaca" opacity="0.9"/>
+    <section class="glass-card">
+        <h2>✨ 물범(Seal)이란?</h2>
 
-            <line x1="16" y1="48" x2="26" y2="50"
-                  stroke="#d1d5db" stroke-width="1.5"/>
-            <line x1="14" y1="54" x2="25" y2="53"
-                  stroke="#d1d5db" stroke-width="1.5"/>
-            <line x1="84" y1="48" x2="74" y2="50"
-                  stroke="#d1d5db" stroke-width="1.5"/>
-            <line x1="86" y1="54" x2="75" y2="53"
-                  stroke="#d1d5db" stroke-width="1.5"/>
-        </symbol>
-    </svg>
+        <p>
+            <span class="highlight">물범</span>은 해양 포유류 중 기각류에 속하는 동물입니다.
+            둥글둥글하고 통통한 몸매에 까맣고 커다란 눈망울이 조화를 이루어,
+            보기만 해도 마음이 사르르 녹아내리는 매력을 자랑합니다.
+        </p>
 
-    <div id="water-surface">
+        <p>
+            특히 '하프물범'의 새끼는 태어난 지 얼마 되지 않았을 때
+            온몸이 새하얀 솜털로 덮여 있어
+            <span class="highlight">'바다의 강아지'</span>
+            혹은 '바다의 마시멜로'라는 귀여운 별명을 가지고 있습니다.
+        </p>
+    </section>
 
-        <div id="seal-layer"></div>
+    <section class="glass-card">
+        <h2>👀 생김새와 특징</h2>
 
-        <main class="content-wrapper">
+        <div class="feature-grid">
 
-            <!-- 메인 -->
-            <header class="glass-card">
-                <h1>하얗고 귀여운 물범<br>🦭</h1>
-                <p>바다의 마시멜로, 세상 무해한 귀여움의 결정체!</p>
-            </header>
-
-            <!-- 물범 소개 -->
-            <section class="glass-card">
-                <h2>✨ 물범(Seal)이란?</h2>
-
+            <div class="feature-item">
+                <div class="feature-icon">☁️</div>
+                <div class="feature-title">새하얀 털옷</div>
                 <p>
-                    <span class="highlight">물범</span>은 해양 포유류 중
-                    기각류에 속하는 동물입니다.
-                    둥글둥글하고 통통한 몸매에 까맣고 커다란 눈망울이 조화를 이루어,
-                    보기만 해도 마음이 사르르 녹아내리는 매력을 자랑합니다.
+                    얼음 위에서 포식자의 눈을 피하기 위한 완벽한 보호색!
+                    만지면 구름처럼 푹신푹신한 털을 뽐냅니다.
                 </p>
-
-                <p>
-                    특히 '하프물범'의 새끼는 태어난 지 얼마 되지 않았을 때
-                    온몸이 새하얀 솜털로 덮여 있어
-                    <span class="highlight">'바다의 강아지'</span>
-                    혹은 '바다의 마시멜로'라는 귀여운 별명을 가지고 있습니다.
-                </p>
-            </section>
-
-            <!-- 특징 -->
-            <section class="glass-card">
-                <h2>👀 생김새와 특징</h2>
-
-                <div class="feature-grid">
-
-                    <div class="feature-item">
-                        <div class="feature-icon">☁️</div>
-                        <div class="feature-title">새하얀 털옷</div>
-                        <p>얼음 위에서 포식자의 눈을 피하기 위한 완벽한 보호색! 만지면 구름처럼 푹신푹신한 털을 뽐냅니다.</p>
-                    </div>
-
-                    <div class="feature-item">
-                        <div class="feature-icon">✨</div>
-                        <div class="feature-title">우주 같은 눈망울</div>
-                        <p>어두운 물속에서도 앞을 잘 보기 위해 크게 진화한 까만 눈망울! 절대 거절할 수 없는 치명적인 매력입니다.</p>
-                    </div>
-
-                    <div class="feature-item">
-                        <div class="feature-icon">🥔</div>
-                        <div class="feature-title">통통한 감자 몸매</div>
-                        <p>매서운 추위를 견디기 위한 두꺼운 지방층을 지녔습니다. 육지에서는 배를 바닥에 대고 통통 튕기며 이동합니다.</p>
-                    </div>
-
-                    <div class="feature-item">
-                        <div class="feature-icon">〰️</div>
-                        <div class="feature-title">고성능 수염 레이더</div>
-                        <p>물속의 미세한 진동을 감지합니다. 이 예민하고 귀여운 수염 덕분에 어두운 바다에서도 물고기를 쏙쏙 찾아냅니다.</p>
-                    </div>
-
-                </div>
-            </section>
-
-            <!-- 물결 -->
-            <section class="glass-card">
-                <h2>🌊 부드러운 물결을 느껴보세요</h2>
-
-                <p>
-                    지금 바로 마우스를 화면 위로
-                    <span class="highlight">부드럽게 스쳐 지나가</span>
-                    보세요! 잔잔한 바다 위에 물결이 터치하는 곳마다
-                    일렁이는 모습을 감상하실 수 있습니다.
-                </p>
-
-                <p>
-                    하얗고 귀여운 물범들이 둥둥 떠다니는
-                    평화로운 바다에서 편안한 힐링을 즐겨보세요.
-                </p>
-            </section>
-
-            <!-- 미니게임 -->
-            <section class="glass-card game-intro">
-
-                <h2>🦭 물범 인형 받기 게임!</h2>
-
-                <div class="game-emoji">🧺 🦭</div>
-
-                <p>
-                    하늘에서 떨어지는 귀여운 물범 인형을<br>
-                    바구니로 받아보세요!
-                </p>
-
-                <div class="game-guide">
-                    <h3 style="font-family:'Jua'; color:#0369a1; margin-bottom:12px;">
-                        🎮 게임 조작 방법
-                    </h3>
-
-                    <ul>
-                        <li>게임은 총 <strong>30초</strong> 동안 진행됩니다.</li>
-                        <li>졸라맨 캐릭터에 마우스 커서를 가져다 대세요.</li>
-                        <li>마우스를 좌우로 움직여 캐릭터를 이동시키세요.</li>
-                        <li>떨어지는 물범 인형을 머리 위 바구니로 받으세요.</li>
-                        <li>물범 인형 한 개당 <strong>100P</strong>를 획득합니다.</li>
-                        <li>시간이 끝나면 최종 점수가 공개됩니다.</li>
-                    </ul>
-                </div>
-
-                <button class="game-btn" id="start-btn">
-                    🦭 게임 시작하기!
-                </button>
-
-                <div id="game-area">
-
-                    <div class="game-hud">
-                        <div class="hud-item">
-                            ⏱️ <span id="timer">30</span>초
-                        </div>
-
-                        <div class="hud-item">
-                            🦭 <span id="count">0</span>개
-                        </div>
-
-                        <div class="hud-item">
-                            💰 <span id="score">0</span>P
-                        </div>
-                    </div>
-
-                    <div id="player">
-                        <div class="basket"></div>
-                        <div class="head"></div>
-                        <div class="body"></div>
-                        <div class="arm"></div>
-                        <div class="leg left"></div>
-                        <div class="leg right"></div>
-                    </div>
-
-                    <div id="game-bottom"></div>
-
-                </div>
-
-                <p style="font-size:0.95rem; color:#64748b; margin-top:15px;">
-                    💡 모바일에서는 손가락으로 캐릭터를 좌우로 움직일 수 있어요!
-                </p>
-
-            </section>
-
-        </main>
-    </div>
-
-    <!-- 게임 결과 팝업 -->
-    <div id="result-modal">
-        <div class="result-box">
-
-            <div class="result-emoji">🎉🦭</div>
-
-            <h2>게임 종료!</h2>
-
-            <p>물범 인형 받기 미션 완료!</p>
-
-            <div class="result-detail">
-                받은 물범 인형
-                <strong id="final-count">0</strong>개
-                <br>
-                인형 한 개당 100P
             </div>
 
-            <div class="result-score">
-                <span id="final-score">0</span> P
+            <div class="feature-item">
+                <div class="feature-icon">✨</div>
+                <div class="feature-title">우주 같은 눈망울</div>
+                <p>
+                    어두운 물속에서도 앞을 잘 보기 위해 크게 진화한 까만 눈망울!
+                    절대 거절할 수 없는 치명적인 매력입니다.
+                </p>
             </div>
 
-            <p style="font-size:1rem;">
-                정말 잘했어요! 💙
-            </p>
+            <div class="feature-item">
+                <div class="feature-icon">🥔</div>
+                <div class="feature-title">통통한 감자 몸매</div>
+                <p>
+                    매서운 추위를 견디기 위한 두꺼운 지방층을 지녔습니다.
+                    육지에서는 배를 바닥에 대고 통통 튕기며 이동합니다.
+                </p>
+            </div>
 
-            <button class="game-btn" id="restart-btn">
-                🔄 다시하기
-            </button>
+            <div class="feature-item">
+                <div class="feature-icon">〰️</div>
+                <div class="feature-title">고성능 수염 레이더</div>
+                <p>
+                    물속의 미세한 진동을 감지합니다.
+                    이 예민하고 귀여운 수염 덕분에 어두운 바다에서도
+                    물고기를 쏙쏙 찾아냅니다.
+                </p>
+            </div>
 
         </div>
-    </div>
+    </section>
 
-    <script>
-        $(document).ready(function () {
+    <section class="glass-card">
+        <h2>🌊 부드러운 물결을 느껴보세요</h2>
 
-            /* =================================
-               1. 물결 효과
-            ================================= */
+        <p>
+            지금 바로 마우스를 화면 위로
+            <span class="highlight">부드럽게 스쳐 지나가</span>
+            보세요! 잔잔한 바다 위에 물결이 터치하는 곳마다
+            일렁이는 모습을 감상하실 수 있습니다.
+        </p>
 
+        <p>
+            하얗고 귀여운 물범들이 둥둥 떠다니는 평화로운 바다에서
+            편안한 힐링을 즐겨보세요.
+        </p>
+    </section>
+
+</main>
+</div>
+
+<footer>
+    하얗고 귀여운 물범들과 함께하는 작은 바다 🦭
+</footer>
+
+<script>
+$(function() {
+
+    /* 1. 바다 물결 효과 */
+    try {
+        $('#water-surface').ripples({
+            imageUrl: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=80',
+            crossOrigin: 'anonymous',
+            resolution: 512,
+            dropRadius: 25,
+            perturbance: 0.05
+        });
+
+        /* 자동 물방울 효과 */
+        setInterval(function() {
             try {
-                $('#water-surface').ripples({
-                    imageUrl: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=80',
-                    crossOrigin: 'anonymous',
-                    resolution: 512,
-                    dropRadius: 25,
-                    perturbance: 0.05
-                });
+                const $el = $('#water-surface');
 
-                setInterval(function () {
-                    try {
-                        const $el = $('#water-surface');
-
-                        const x = Math.random() * $el.outerWidth();
-                        const y = Math.random() * $el.outerHeight();
-
-                        const radius = 20 + Math.random() * 15;
-                        const strength = 0.04 + Math.random() * 0.04;
-
-                        $el.ripples('drop', x, y, radius, strength);
-                    } catch (e) {}
-                }, 2500);
-
-            } catch (e) {
-                console.warn('Ripples error:', e);
-            }
-
-
-            /* =================================
-               2. 떠다니는 물범 생성
-            ================================= */
-
-            const sealCount = 24;
-            const $sealLayer = $('#seal-layer');
-
-            function createFloatingSeals() {
-
-                $sealLayer.empty();
-
-                const layerHeight = Math.max(
-                    document.body.scrollHeight,
-                    window.innerHeight
+                $el.ripples(
+                    'drop',
+                    Math.random() * $el.outerWidth(),
+                    Math.random() * $el.outerHeight(),
+                    20 + Math.random() * 15,
+                    0.04 + Math.random() * 0.04
                 );
+            } catch(e) {}
+        }, 2500);
 
-                for (let i = 0; i < sealCount; i++) {
+    } catch(e) {
+        console.warn('Ripples error:', e);
+    }
 
-                    const startX = Math.random() * 90;
-                    const startY = Math.random() * layerHeight * 0.95;
+    /* 2. 둥둥 떠다니는 물범 24개 생성 */
+    const $layer = $('#seal-layer');
+    const count = 24;
 
-                    const size = 60 + Math.random() * 70;
-                    const duration = 5 + Math.random() * 5;
-                    const delay = Math.random() * -10;
+    function createSeals() {
 
-                    const seal = $(`
-                        <div class="floating-seal"
-                            style="
-                                top:${startY}px;
-                                left:${startX}vw;
-                                --start-x:${startX}vw;
-                                width:${size}px;
-                                height:${size}px;
-                                animation-duration:${duration}s,${duration + 3}s;
-                                animation-delay:${delay}s,${delay}s;
-                            ">
-                            <svg width="100%" height="100%">
-                                <use href="#cute-seal-svg"></use>
-                            </svg>
-                        </div>
-                    `);
+        $layer.empty();
 
-                    $sealLayer.append(seal);
-                }
-            }
+        const height = Math.max(
+            document.body.scrollHeight,
+            window.innerHeight
+        );
 
-            createFloatingSeals();
+        for(let i = 0; i < count; i++) {
 
-            let resizeTimeout;
+            const x = Math.random() * 90;
+            const y = Math.random() * height * 0.95;
+            const size = 60 + Math.random() * 70;
+            const duration = 5 + Math.random() * 5;
+            const delay = Math.random() * -10;
 
-            $(window).on('resize', function () {
-                clearTimeout(resizeTimeout);
-
-                resizeTimeout = setTimeout(function () {
-                    $sealLayer.css(
-                        'height',
-                        Math.max(
-                            document.body.scrollHeight,
-                            window.innerHeight
-                        ) + 'px'
-                    );
-                }, 200);
-            });
-
-
-            /* =================================
-               3. 물범 인형 받기 미니게임
-            ================================= */
-
-            const gameArea = document.getElementById('game-area');
-            const player = document.getElementById('player');
-
-            const startBtn = document.getElementById('start-btn');
-            const restartBtn = document.getElementById('restart-btn');
-            const resultModal = document.getElementById('result-modal');
-
-            const timerDisplay = document.getElementById('timer');
-            const countDisplay = document.getElementById('count');
-            const scoreDisplay = document.getElementById('score');
-
-            const finalCount = document.getElementById('final-count');
-            const finalScore = document.getElementById('final-score');
-
-            let gameRunning = false;
-            let remainingTime = 30;
-            let caughtCount = 0;
-            let score = 0;
-
-            let gameTimer = null;
-            let spawnTimer = null;
-            let animationFrame = null;
-
-            let lastSpawn = 0;
-            let playerX = 0;
-
-            let fallingSeals = [];
-
-            const GAME_DURATION = 30;
-            const POINT_PER_SEAL = 100;
-
-            const SEAL_SIZE = 43;
-            const PLAYER_WIDTH = 90;
-
-            /* 캐릭터 위치 초기화 */
-
-            function setPlayerPosition(x) {
-
-                const maxX = gameArea.clientWidth - PLAYER_WIDTH;
-
-                playerX = Math.max(
-                    0,
-                    Math.min(x - PLAYER_WIDTH / 2, maxX)
-                );
-
-                player.style.left = playerX + 'px';
-                player.style.transform = 'none';
-            }
-
-            function initializePlayer() {
-                setPlayerPosition(gameArea.clientWidth / 2);
-            }
-
-
-            /* 마우스 및 터치 이동 */
-
-            function movePlayer(event) {
-
-                if (!gameRunning) return;
-
-                const rect = gameArea.getBoundingClientRect();
-
-                const clientX = event.clientX - rect.left;
-
-                setPlayerPosition(clientX);
-            }
-
-            gameArea.addEventListener('pointermove', function (event) {
-
-                if (!gameRunning) return;
-
-                if (
-                    event.pointerType === 'touch' ||
-                    event.buttons === 1 ||
-                    event.target === player ||
-                    player.contains(event.target)
-                ) {
-                    movePlayer(event);
-                }
-
-            });
-
-            player.addEventListener('pointerdown', function (event) {
-
-                if (!gameRunning) return;
-
-                event.preventDefault();
-                player.setPointerCapture(event.pointerId);
-                movePlayer(event);
-
-            });
-
-            player.addEventListener('pointermove', function (event) {
-
-                if (!gameRunning) return;
-
-                if (event.buttons === 1 || event.pointerType === 'touch') {
-                    movePlayer(event);
-                }
-
-            });
-
-
-            /* 물범 인형 생성 */
-
-            function createFallingSeal() {
-
-                if (!gameRunning) return;
-
-                const areaWidth = gameArea.clientWidth;
-
-                const seal = document.createElement('div');
-
-                seal.className = 'falling-seal';
-
-                seal.innerHTML = `
+            $layer.append(`
+                <div class="floating-seal"
+                    style="
+                        top:${y}px;
+                        left:${x}vw;
+                        --start-x:${x}vw;
+                        width:${size}px;
+                        height:${size}px;
+                        animation-duration:${duration}s,${duration+3}s;
+                        animation-delay:${delay}s,${delay}s;
+                    ">
                     <svg viewBox="0 0 100 100">
                         <use href="#cute-seal-svg"></use>
                     </svg>
-                `;
-
-                const x = Math.random() * (areaWidth - SEAL_SIZE);
-
-                seal.style.left = x + 'px';
-                seal.style.top = '-50px';
-
-                gameArea.appendChild(seal);
-
-                fallingSeals.push({
-                    element: seal,
-                    x: x,
-                    y: -50,
-                    speed: 2.5 + Math.random() * 2
-                });
-            }
-
-
-            /* 인형 받기 충돌 판정 */
-
-            function checkCollision(seal) {
-
-                const playerTop = player.offsetTop;
-
-                const basketLeft = playerX + 5;
-                const basketRight = playerX + PLAYER_WIDTH - 5;
-
-                const basketTop = playerTop;
-                const basketBottom = playerTop + 28;
-
-                const sealLeft = seal.x;
-                const sealRight = seal.x + SEAL_SIZE;
-
-                const sealTop = seal.y;
-                const sealBottom = seal.y + SEAL_SIZE;
-
-                return (
-                    sealRight > basketLeft &&
-                    sealLeft < basketRight &&
-                    sealBottom >= basketTop &&
-                    sealTop <= basketBottom
-                );
-            }
-
-
-            /* 점수 업데이트 */
-
-            function catchSeal(index) {
-
-                fallingSeals[index].element.remove();
-
-                fallingSeals.splice(index, 1);
-
-                caughtCount++;
-                score = caughtCount * POINT_PER_SEAL;
-
-                countDisplay.textContent = caughtCount;
-                scoreDisplay.textContent = score;
-            }
-
-
-            /* 게임 진행 */
-
-            function gameLoop(timestamp) {
-
-                if (!gameRunning) return;
-
-                if (!lastSpawn || timestamp - lastSpawn >= 750) {
-                    createFallingSeal();
-                    lastSpawn = timestamp;
-                }
-
-                for (let i = fallingSeals.length - 1; i >= 0; i--) {
-
-                    const seal = fallingSeals[i];
-
-                    seal.y += seal.speed;
-
-                    seal.element.style.top = seal.y + 'px';
-
-                    if (checkCollision(seal)) {
-                        catchSeal(i);
-                        continue;
-                    }
-
-                    if (seal.y > gameArea.clientHeight) {
-
-                        seal.element.remove();
-
-                        fallingSeals.splice(i, 1);
-                    }
-                }
-
-                animationFrame = requestAnimationFrame(gameLoop);
-            }
-
-
-            /* 게임 시작 */
-
-            function startGame() {
-
-                clearInterval(gameTimer);
-                clearInterval(spawnTimer);
-
-                cancelAnimationFrame(animationFrame);
-
-                fallingSeals.forEach(function (seal) {
-                    seal.element.remove();
-                });
-
-                fallingSeals = [];
-
-                remainingTime = GAME_DURATION;
-                caughtCount = 0;
-                score = 0;
-
-                lastSpawn = 0;
-                gameRunning = true;
-
-                timerDisplay.textContent = remainingTime;
-                countDisplay.textContent = caughtCount;
-                scoreDisplay.textContent = score;
-
-                resultModal.style.display = 'none';
-
-                startBtn.style.display = 'none';
-                gameArea.style.display = 'block';
-
-                initializePlayer();
-
-                gameTimer = setInterval(function () {
-
-                    remainingTime--;
-
-                    timerDisplay.textContent = remainingTime;
-
-                    if (remainingTime <= 0) {
-                        endGame();
-                    }
-
-                }, 1000);
-
-                animationFrame = requestAnimationFrame(gameLoop);
-            }
-
-
-            /* 게임 종료 */
-
-            function endGame() {
-
-                if (!gameRunning) return;
-
-                gameRunning = false;
-
-                clearInterval(gameTimer);
-                clearInterval(spawnTimer);
-
-                cancelAnimationFrame(animationFrame);
-
-                fallingSeals.forEach(function (seal) {
-                    seal.element.remove();
-                });
-
-                fallingSeals = [];
-
-                finalCount.textContent = caughtCount;
-                finalScore.textContent = score;
-
-                resultModal.style.display = 'flex';
-            }
-
-
-            /* 다시하기 */
-
-            function restartGame() {
-
-                resultModal.style.display = 'none';
-
-                startGame();
-            }
-
-
-            /* 버튼 이벤트 */
-
-            startBtn.addEventListener('click', startGame);
-
-            restartBtn.addEventListener('click', restartGame);
-
-
-            /* 게임 영역 크기 변경 대응 */
-
-            window.addEventListener('resize', function () {
-
-                if (!gameRunning) return;
-
-                const maxX = gameArea.clientWidth - PLAYER_WIDTH;
-
-                playerX = Math.min(playerX, maxX);
-
-                player.style.left = playerX + 'px';
+                </div>
+            `);
+        }
+
+        /* 마우스 커서가 닿으면 흔들흔들 모션 시작 */
+        $layer.find('.floating-seal')
+            .on('pointerenter', function() {
+                $(this).addClass('is-hovered');
+            })
+            .on('pointerleave', function() {
+                $(this).removeClass('is-hovered');
             });
+    }
 
-        });
+    createSeals();
 
-    </script>
+    /* 화면 크기 변경 시 물범 레이어 높이 조정 */
+    let resizeTimer;
+
+    $(window).on('resize', function() {
+        clearTimeout(resizeTimer);
+
+        resizeTimer = setTimeout(function() {
+            $layer.css(
+                'height',
+                Math.max(
+                    document.body.scrollHeight,
+                    window.innerHeight
+                ) + 'px'
+            );
+        }, 200);
+    });
+
+});
+</script>
 
 </body>
 </html>
